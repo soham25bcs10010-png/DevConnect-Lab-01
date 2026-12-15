@@ -56,10 +56,15 @@ Project create and PUT bodies use `projectTitle`, `description`, `ownerId`, `tec
 
 PUT requires a complete request body and replaces all editable fields. PATCH updates only keys that are present. For PATCH, explicit `null` clears optional URLs; explicit `null` for required values is rejected. Setting `skills` or `techStack` to `null` or `[]` clears the corresponding list. IDs and timestamps are never writable from the API.
 
-## Verification
+## Database queries
 
-Import `postman/DevConnect-Lab01.postman_collection.json` into Postman. Set the `baseUrl` collection variable if the server is not running on localhost. Run the requests in order: create developer, search/get/update developer, create project, get/search/list projects by owner, update the project, then repeat selected GETs after restarting the application to confirm database persistence. The create request generates a fresh email and phone each run. A nonexistent ID should return 404; creating the same email should return 409; PATCH checks include retaining fields that were omitted.
+This lab does not require a standalone SQL script. Persistence uses Spring Data JPA: derived repository methods handle email, phone, and skill lookups; parameterized JPQL handles developer/project skill searches and projects by owner. The JPQL uses entity/property names and DISTINCT to prevent duplicate results from collection joins. Hibernate manages the PostgreSQL schema from the entity mappings in development mode.
 
-The collection is an executable request checklist. Use a local database with disposable records when running it repeatedly, since created records are persisted.
+## Verification status
 
-`mvn test` runs the starter context-load check against an isolated in-memory H2 database. Application runs still use PostgreSQL from the environment settings above.
+- The Maven package build completed successfully with tests skipped.
+- The included Postman collection covers Developer and Project CRUD, PATCH, skill searches, projects by owner, 404 and duplicate-conflict cases, and restart-persistence checks.
+- Live Postman requests and restart persistence against PostgreSQL have not been run here because a PostgreSQL server is unavailable. Run the collection against a local PostgreSQL database before treating those checks as verified.
+- The Maven test process started with H2 but stalled during Mockito self-attachment on Java 24. No passing test result is claimed.
+
+Use disposable records when repeatedly running the Postman collection, because successful creates are persisted.
